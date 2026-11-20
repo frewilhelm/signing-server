@@ -1,16 +1,14 @@
-REGISTRY := github.com/open-component-model/signing-server
+REGISTRY := ghcr.io/open-component-model
 
 ifeq ($(OS),Windows_NT)
     REPO_ROOT := $(CURDIR)
-    VERSION := $(shell cat VERSION)
 else
     REPO_ROOT := $(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
-    VERSION := $(shell cat $(REPO_ROOT)/VERSION)
 endif
-EFFECTIVE_VERSION                := $(VERSION)-$(shell git rev-parse HEAD)
+# Releases are versioned by git tags; e.g. 0.4.2, or 0.4.2-3-g1a2b3c4 after it.
+EFFECTIVE_VERSION                := $(shell git -C $(REPO_ROOT) describe --tags --always --dirty)
 
-# REGISTRY                         := europe-docker.pkg.dev/gardener-project/releases
-IMAGE_REPOSITORY                 := $(REGISTRY)/cicd/signing-server
+IMAGE_REPOSITORY                 := $(REGISTRY)/signing-server
 
 PRIVATE_KEY_SECRET_NAME := private-key
 CERT_CM_NAME := cert
