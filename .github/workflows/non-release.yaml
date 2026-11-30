@@ -13,9 +13,11 @@ on:
 
 permissions: {}
 
+# Runs for a pull request replace each other; runs for main publish and are
+# never cancelled, so every published snapshot gets its OCM component.
 concurrency:
   group: snapshot-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   preprocess:
