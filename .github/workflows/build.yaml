@@ -166,7 +166,11 @@ jobs:
           CHART_REPOSITORY: ${{ inputs.chart-repository }}
         run: |
           set -euo pipefail
-          output="$(helm push "signing-server-${VERSION}.tgz" "oci://${CHART_REPOSITORY}" 2>&1)"
+          if ! output="$(helm push "signing-server-${VERSION}.tgz" "oci://${CHART_REPOSITORY}" 2>&1)"; then
+            echo "${output}"
+            echo "::error::helm push failed"
+            exit 1
+          fi
           echo "${output}"
           digest="$(sed -n 's/^Digest: \(sha256:[0-9a-f]\{64\}\)$/\1/p' <<< "${output}")"
           if [[ -z "${digest}" ]]; then

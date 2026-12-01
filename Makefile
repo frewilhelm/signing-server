@@ -6,7 +6,8 @@ else
     REPO_ROOT := $(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
 endif
 # Releases are versioned by git tags; e.g. 0.4.2, or 0.4.2-3-g1a2b3c4 after it.
-EFFECTIVE_VERSION                := $(shell git -C $(REPO_ROOT) describe --tags --always --dirty)
+# Without git metadata (e.g. a source archive) the version falls back to "dev".
+EFFECTIVE_VERSION                := $(shell git -C $(REPO_ROOT) describe --tags --always --dirty 2>/dev/null || echo dev)
 
 IMAGE_REPOSITORY                 := $(REGISTRY)/signing-server
 
