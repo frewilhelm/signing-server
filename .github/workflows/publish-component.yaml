@@ -31,6 +31,11 @@ on:
         description: OCM repository to publish to, e.g. ghcr.io/open-component-model
         required: true
         type: string
+      release:
+        description: Require an owned, unpublished release reservation before publishing
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -47,6 +52,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verify release reservation
+        if: inputs.release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git --hostname github.com
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq '.[] | {tag_name, draft, prerelease}' \
+            | jq -s '.' > "${RUNNER_TEMP}/releases.json"
+          bash .github/scripts/release-tag.sh check "${VERSION}" "${RUNNER_TEMP}/releases.json"
       - name: Install OCM CLI
         uses: open-component-model/ocm-setup-action@585a852942b7fb3a1171c02eeb2d24e8deace9e6 # v2.0.0
         with:

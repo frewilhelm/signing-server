@@ -6,9 +6,8 @@
 #   BUMP=bump-patch  X.Y.(Z+1)
 #   BUMP=snapshot    X.(Y+1).0-<unix time>, for builds of main and PRs
 #
-# Writes version, previous-tag (last final release tag reachable from HEAD,
-# for the release notes) and owner (lower-cased) to $GITHUB_OUTPUT when set,
-# else prints them. The version is always above every existing release tag.
+# Writes version and owner (lower-cased) to $GITHUB_OUTPUT when set, else prints
+# them. The version is always above every existing release or reservation tag.
 set -euo pipefail
 
 : "${BUMP:?BUMP must be bump-minor, bump-patch or snapshot}"
@@ -24,13 +23,9 @@ case "${BUMP}" in
   *) echo "::error::unknown BUMP '${BUMP}'"; exit 1 ;;
 esac
 
-# Tags of releases whose commit is not on main are skipped here.
-previous_tag="$(git describe --tags --abbrev=0 --match '[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' HEAD 2>/dev/null || true)"
-
-echo "Version ${version} (highest release tag: ${last}, previous release on this branch: ${previous_tag:-none})" >&2
+echo "Version ${version} (highest release or reservation tag: ${last})" >&2
 owner="${OWNER:-}"
 outputs="version=${version}
-previous-tag=${previous_tag}
 owner=${owner,,}"
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
   echo "${outputs}" >> "${GITHUB_OUTPUT}"

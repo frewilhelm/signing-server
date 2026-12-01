@@ -1,8 +1,8 @@
 name: Snapshot
 
-# Builds the image and Helm chart for every pull request and push. Pushes to
-# main also publish them, and the OCM component, to the snapshot repositories,
-# as version <next minor>-<unix time> (see .github/scripts/release-version.sh).
+# Builds the image and Helm chart for pull requests and pushes to main. Main
+# runs publish them and the OCM component as <next minor>-<unix time> to the
+# snapshot repositories; newer pushes can supersede pending runs.
 
 on:
   pull_request:
@@ -13,8 +13,8 @@ on:
 
 permissions: {}
 
-# Runs for a pull request replace each other; runs for main publish and are
-# never cancelled, so every published snapshot gets its OCM component.
+# Pull request runs replace each other. In-progress main publications finish
+# so their OCM component is published; pending main runs can be superseded.
 concurrency:
   group: snapshot-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
