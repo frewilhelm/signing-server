@@ -111,6 +111,8 @@ jobs:
   helm-chart:
     name: Build Helm chart
     runs-on: ubuntu-latest
+    needs:
+      - oci-image # the chart references the image; never publish it without one
     permissions:
       artifact-metadata: write # storage record for the attestation
       attestations: write
