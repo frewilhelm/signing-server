@@ -70,7 +70,6 @@ jobs:
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
-          permission-workflows: write
       - name: Reserve version
         id: reservation
         env:

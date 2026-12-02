@@ -254,7 +254,7 @@ Releases are versioned by git tags and published to GHCR, starting with the next
 
 A numeric annotated Git tag reserves each version before publication, binding it to the source commit and release workflow run. Failed runs keep their reservation; retrying the same run resumes it, while a new dispatch allocates a higher version. Versions can therefore have gaps. A published GitHub Release denotes completed publication, and its artifacts cannot be republished by retrying the workflow.
 
-Before the first release, the release bot must be installed with **Contents: write** and **Workflows: write**, including an accepted installation grant. Environment `release` provides approval; environment `release-branch` provides `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` for `main`. Workflow-write permission is used to create the reservation tag; finalization uses a contents-write-only token against that existing tag.
+Before the first release, the release bot must be installed with **Contents: write**. Environment `release` provides approval; environment `release-branch` provides `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` for `main`. The bot creates the reservation tag and later the GitHub release for that existing tag.
 
 Pushes to `main` publish snapshots as `<next minor version>-<unix time>` to `ghcr.io/open-component-model/snapshots/signing-server`, `oci://ghcr.io/open-component-model/snapshots/charts/signing-server` and the OCM repository `ghcr.io/open-component-model/snapshots`. An in-progress publication is allowed to finish; newer pushes can supersede a pending snapshot run, so not every main commit necessarily gets a published snapshot.
 
