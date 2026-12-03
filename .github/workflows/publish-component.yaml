@@ -47,6 +47,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Re-running a job of a finished release must not replace its artifacts.
+      - name: Refuse to republish a released version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          released="$(gh release list --repo "${GITHUB_REPOSITORY}" --limit 1000 --json tagName \
+            --jq 'map(select(.tagName == env.VERSION)) | length')"
+          if [[ "${released}" != 0 ]]; then
+            echo "::error::${VERSION} is already released; its artifacts are not replaced"
+            exit 1
+          fi
       - name: Install OCM CLI
         uses: open-component-model/ocm-setup-action@585a852942b7fb3a1171c02eeb2d24e8deace9e6 # v2.0.0
         with:
