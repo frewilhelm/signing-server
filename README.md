@@ -252,9 +252,9 @@ Releases are versioned by git tags and published to GHCR, starting with the next
 - Helm chart: `oci://ghcr.io/open-component-model/charts/signing-server` (its default `image` points to the image above)
 - OCM component: `ocm.software/signing-server` in the OCM repository `ghcr.io/open-component-model`
 
-A numeric annotated Git tag reserves each version before publication, binding it to the source commit and release workflow run. Failed runs keep their reservation; retrying the same run resumes it, while a new dispatch allocates a higher version. Versions can therefore have gaps. A published GitHub Release denotes completed publication, and its artifacts cannot be republished by retrying the workflow.
+The release bot tags the version on `main` before anything is published, so a version is handed out only once. A failed release is resumed with "Re-run failed jobs"; a new run takes the next version, so versions can have gaps.
 
-Before the first release, the release bot must be installed with **Contents: write**. Environment `release` provides approval; environment `release-branch` provides the secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` for `main`. The bot creates the reservation tag and later the GitHub release for that existing tag.
+Before the first release, the release bot must be installed with **Contents: write**. Environment `release` provides approval; environment `release-branch` provides the secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` for `main`. The bot creates the version tag and later the GitHub release for it.
 
 Pushes to `main` publish snapshots as `<next minor version>-<unix time>` to `ghcr.io/open-component-model/snapshots/signing-server`, `oci://ghcr.io/open-component-model/snapshots/charts/signing-server` and the OCM repository `ghcr.io/open-component-model/snapshots`. An in-progress publication is allowed to finish; newer pushes can supersede a pending snapshot run, so not every main commit necessarily gets a published snapshot.
 

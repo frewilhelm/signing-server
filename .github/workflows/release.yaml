@@ -1,14 +1,14 @@
 name: Release
 
-# Releases main without creating commits. Numeric tags reserve versions before
-# publication and bind them to one run and source commit. Failed runs retain
-# their reservation; retries resume it, while new runs allocate higher versions.
+# Releases main without creating commits. The release bot tags the version
+# before anything is built, so a version is handed out only once. "Re-run
+# failed jobs" resumes a failed release; a new run takes the next version.
 #   1. preprocess         approval (environment "release"), verify main
-#   2. reserve-release    release bot creates the annotated reservation tag
+#   2. reserve-release    release bot creates the version tag
 #                         (environment "release-branch")
 #   3. build              image + Helm chart to GHCR, signed and attested
 #   4. publish-component  OCM component ocm.software/signing-server, signed
-#   5. github-release     GitHub release from the existing verified tag
+#   5. github-release     GitHub release for the existing tag
 
 on:
   workflow_dispatch:
@@ -53,14 +53,13 @@ jobs:
     permissions:
       contents: read
     outputs:
-      version: ${{ steps.reservation.outputs.version }}
-      previous-tag: ${{ steps.reservation.outputs.previous-tag }}
-      owner: ${{ steps.reservation.outputs.owner }}
-      released: ${{ steps.reservation.outputs.released }}
+      version: ${{ steps.version.outputs.version }}
+      owner: ${{ steps.version.outputs.owner }}
+      previous-tag: ${{ steps.tag.outputs.previous-tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # all tags and history for the release notes baseline
+          fetch-depth: 0 # all tags
           persist-credentials: false
       - name: Generate app token
         id: token
@@ -70,22 +69,27 @@ jobs:
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
-      - name: Reserve version
-        id: reservation
+      - name: Determine version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump }}
+          OWNER: ${{ github.repository_owner }}
+        run: .github/scripts/release-version.sh
+      # Creating the tag fails if it exists, so no other run can use this version.
+      - name: Create tag
+        id: tag
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
-          BUMP: ${{ inputs.bump }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          gh auth setup-git --hostname github.com
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            --jq '.[] | {tag_name, draft, prerelease}' \
-            | jq -s '.' > "${RUNNER_TEMP}/releases.json"
-          bash .github/scripts/release-tag.sh reserve "${RUNNER_TEMP}/releases.json"
+          previous="$(gh release list --repo "${GITHUB_REPOSITORY}" --exclude-drafts --exclude-pre-releases \
+            --limit 1 --json tagName --jq '.[0].tagName // ""')"
+          echo "previous-tag=${previous}" >> "${GITHUB_OUTPUT}"
+          gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/${VERSION}" -f sha="${GITHUB_SHA}"
 
   build-and-publish-artifacts:
     name: Build and publish OCI artifacts
-    if: needs.reserve-release.outputs.released != 'true'
     needs:
       - reserve-release
     uses: ./.github/workflows/build.yaml
@@ -96,14 +100,12 @@ jobs:
       id-token: write
       packages: write
     with:
-      release: true
       version: ${{ needs.reserve-release.outputs.version }}
       image-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/signing-server
       chart-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/charts
 
   publish-component:
     name: Publish OCM component
-    if: needs.reserve-release.outputs.released != 'true'
     needs:
       - reserve-release
       - build-and-publish-artifacts
@@ -113,7 +115,6 @@ jobs:
       id-token: write
       packages: write
     with:
-      release: true
       version: ${{ needs.reserve-release.outputs.version }}
       image-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/signing-server
       image-digest: ${{ needs.build-and-publish-artifacts.outputs.image-digest }}
@@ -123,7 +124,6 @@ jobs:
 
   github-release:
     name: Create GitHub release
-    if: needs.reserve-release.outputs.released != 'true'
     runs-on: ubuntu-latest
     needs:
       - reserve-release
@@ -132,12 +132,8 @@ jobs:
     environment:
       name: release-branch
       deployment: false
-    permissions:
-      contents: read
+    permissions: {}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Generate app token
         id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -146,28 +142,11 @@ jobs:
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
-      - name: Inspect release reservation
-        id: reservation
-        env:
-          GH_TOKEN: ${{ steps.token.outputs.token }}
-          VERSION: ${{ needs.reserve-release.outputs.version }}
-        run: |
-          set -euo pipefail
-          gh auth setup-git --hostname github.com
-          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            --jq '.[] | {tag_name, draft, prerelease}' \
-            | jq -s '.' > "${RUNNER_TEMP}/releases.json"
-          bash .github/scripts/release-tag.sh inspect "${VERSION}" "${RUNNER_TEMP}/releases.json"
-      - name: Release already published
-        if: steps.reservation.outputs.released == 'true'
-        run: echo 'The owned release is already published; nothing to do.'
       - name: Create GitHub release
-        if: steps.reservation.outputs.released != 'true'
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           VERSION: ${{ needs.reserve-release.outputs.version }}
-          PREVIOUS_TAG: ${{ steps.reservation.outputs.previous-tag }}
-          LATEST: ${{ steps.reservation.outputs.latest }}
+          PREVIOUS_TAG: ${{ needs.reserve-release.outputs.previous-tag }}
           OWNER: ${{ needs.reserve-release.outputs.owner }}
           IMAGE_DIGEST: ${{ needs.build-and-publish-artifacts.outputs.image-digest }}
           CHART_DIGEST: ${{ needs.build-and-publish-artifacts.outputs.chart-digest }}
@@ -183,7 +162,6 @@ jobs:
           args=(
             --repo "${GITHUB_REPOSITORY}"
             --verify-tag
-            --latest="${LATEST}"
             --title "${VERSION}"
             --generate-notes
             --notes "${notes}"
