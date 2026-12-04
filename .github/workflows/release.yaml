@@ -74,7 +74,7 @@ jobs:
         env:
           BUMP: ${{ inputs.bump }}
           OWNER: ${{ github.repository_owner }}
-        run: .github/scripts/release-version.sh
+        run: node .github/scripts/release-version.mjs
       # Creating the tag fails if it exists, so no other run can use this version.
       - name: Create tag
         id: tag
