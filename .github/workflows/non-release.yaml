@@ -64,8 +64,8 @@ jobs:
       packages: write
     with:
       version: ${{ needs.preprocess.outputs.version }}
-      image-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/snapshots/signing-server
-      chart-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/snapshots/charts
+      image-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots/signing-server
+      chart-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots/charts
       publish: ${{ needs.preprocess.outputs.publish == 'true' }}
 
   publish-component:
@@ -81,8 +81,8 @@ jobs:
       packages: write
     with:
       version: ${{ needs.preprocess.outputs.version }}
-      image-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/snapshots/signing-server
+      image-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots/signing-server
       image-digest: ${{ needs.build-and-publish-artifacts.outputs.image-digest }}
-      chart-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/snapshots/charts
+      chart-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots/charts
       chart-digest: ${{ needs.build-and-publish-artifacts.outputs.chart-digest }}
-      ocm-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/snapshots
+      ocm-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots

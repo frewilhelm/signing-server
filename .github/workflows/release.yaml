@@ -102,7 +102,7 @@ jobs:
     with:
       version: ${{ needs.reserve-release.outputs.version }}
       image-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/signing-server
-      chart-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/charts
+      chart-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/signing-server/charts
 
   publish-component:
     name: Publish OCM component
@@ -118,7 +118,7 @@ jobs:
       version: ${{ needs.reserve-release.outputs.version }}
       image-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/signing-server
       image-digest: ${{ needs.build-and-publish-artifacts.outputs.image-digest }}
-      chart-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/charts
+      chart-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/signing-server/charts
       chart-digest: ${{ needs.build-and-publish-artifacts.outputs.chart-digest }}
       ocm-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}
 
@@ -156,7 +156,7 @@ jobs:
           notes="## Artifacts
 
           - Image: \`ghcr.io/${OWNER}/signing-server:${VERSION}@${IMAGE_DIGEST}\`
-          - Helm chart: \`oci://ghcr.io/${OWNER}/charts/signing-server\` version \`${VERSION}\` (\`${CHART_DIGEST}\`)
+          - Helm chart: \`oci://ghcr.io/${OWNER}/signing-server/charts/signing-server\` version \`${VERSION}\` (\`${CHART_DIGEST}\`)
           - OCM component: \`ghcr.io/${OWNER}//ocm.software/signing-server:${VERSION}\`"
 
           args=(

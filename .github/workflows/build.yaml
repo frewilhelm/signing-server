@@ -16,7 +16,7 @@ on:
         required: true
         type: string
       chart-repository:
-        description: OCI repository the chart is pushed into, e.g. ghcr.io/open-component-model/charts
+        description: OCI repository the chart is pushed into, e.g. ghcr.io/open-component-model/signing-server/charts
         required: true
         type: string
       publish:
