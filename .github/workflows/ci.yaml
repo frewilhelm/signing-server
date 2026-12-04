@@ -88,4 +88,4 @@ jobs:
           persist-credentials: false
 
       - name: Run tests
-        run: node --test .github/scripts/
+        run: node --test '.github/scripts/*.test.mjs'
