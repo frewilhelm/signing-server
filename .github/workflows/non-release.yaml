@@ -37,8 +37,8 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: .github/scripts/release-version.sh
 
-  build-and-publish-artifacts:
-    name: Build and publish OCI artifacts
+  build-artifacts:
+    name: Build OCI artifacts
     needs:
       - preprocess
     uses: ./.github/workflows/build.yaml
