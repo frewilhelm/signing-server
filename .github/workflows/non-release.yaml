@@ -1,8 +1,7 @@
-name: Snapshot
+name: Build
 
-# Builds the image and Helm chart for pull requests and pushes to main. Main
-# runs publish them and the OCM component as <next minor>-<unix time> to the
-# snapshot repositories; newer pushes can supersede pending runs.
+# Builds the image and Helm chart for pull requests and pushes to main, without
+# publishing anything. Artifacts are published by release.yaml only.
 
 on:
   pull_request:
@@ -13,11 +12,9 @@ on:
 
 permissions: {}
 
-# Pull request runs replace each other. In-progress main publications finish
-# so their OCM component is published; pending main runs can be superseded.
 concurrency:
-  group: snapshot-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   preprocess:
@@ -28,7 +25,6 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       owner: ${{ steps.version.outputs.owner }}
-      publish: ${{ steps.publish.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,23 +36,13 @@ jobs:
           BUMP: snapshot
           OWNER: ${{ github.repository_owner }}
         run: .github/scripts/release-version.sh
-      - name: Publish only from main
-        id: publish
-        env:
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [[ "${EVENT}" != "pull_request" && "${GITHUB_REF}" == "refs/heads/main" ]]; then
-            echo "publish=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "publish=false" >> "${GITHUB_OUTPUT}"
-          fi
 
   build-and-publish-artifacts:
     name: Build and publish OCI artifacts
     needs:
       - preprocess
     uses: ./.github/workflows/build.yaml
-    permissions:
+    permissions: # what the called jobs declare; nothing is pushed with publish: false
       artifact-metadata: write
       attestations: write
       contents: read
@@ -64,25 +50,6 @@ jobs:
       packages: write
     with:
       version: ${{ needs.preprocess.outputs.version }}
-      image-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots/signing-server
-      chart-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots/charts
-      publish: ${{ needs.preprocess.outputs.publish == 'true' }}
-
-  publish-component:
-    name: Publish OCM component
-    if: needs.preprocess.outputs.publish == 'true'
-    needs:
-      - preprocess
-      - build-and-publish-artifacts
-    uses: ./.github/workflows/publish-component.yaml
-    permissions:
-      contents: read
-      id-token: write
-      packages: write
-    with:
-      version: ${{ needs.preprocess.outputs.version }}
-      image-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots/signing-server
-      image-digest: ${{ needs.build-and-publish-artifacts.outputs.image-digest }}
-      chart-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots/charts
-      chart-digest: ${{ needs.build-and-publish-artifacts.outputs.chart-digest }}
-      ocm-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/snapshots
+      image-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server
+      chart-repository: ghcr.io/${{ needs.preprocess.outputs.owner }}/signing-server/charts
+      publish: false

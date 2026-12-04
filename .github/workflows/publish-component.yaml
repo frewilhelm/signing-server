@@ -8,7 +8,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: Bare semver, no leading 'v' (0.5.0 or 0.6.0-1764500000)
+        description: Bare semver, no leading 'v' (0.5.0)
         required: true
         type: string
       image-repository:

@@ -256,8 +256,6 @@ The release bot tags the version on `main` before anything is published, so a ve
 
 Before the first release, the release bot must be installed with **Contents: write**. Environment `release` provides approval; environment `release-branch` provides the secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` for `main`. The bot creates the version tag and later the GitHub release for it.
 
-Pushes to `main` publish snapshots as `<next minor version>-<unix time>` to `ghcr.io/open-component-model/signing-server/snapshots/signing-server`, `oci://ghcr.io/open-component-model/signing-server/snapshots/charts/signing-server` and the OCM repository `ghcr.io/open-component-model/signing-server/snapshots`. An in-progress publication is allowed to finish; newer pushes can supersede a pending snapshot run, so not every main commit necessarily gets a published snapshot.
-
 To install a release:
 
 ```sh
