@@ -92,13 +92,13 @@ jobs:
     name: Build and publish OCI artifacts
     needs:
       - reserve-release
-    uses: ./.github/workflows/build.yaml
+    uses: $/.github/workflows/build.yaml
     permissions:
-      artifact-metadata: write
-      attestations: write
-      contents: read
-      id-token: write
-      packages: write
+      artifact-metadata: write # storage record for the attestation
+      attestations: write # build provenance
+      contents: read # checkout
+      id-token: write # keyless signing and attestation
+      packages: write # push to GHCR
     with:
       version: ${{ needs.reserve-release.outputs.version }}
       image-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/signing-server
@@ -109,11 +109,11 @@ jobs:
     needs:
       - reserve-release
       - build-and-publish-artifacts
-    uses: ./.github/workflows/publish-component.yaml
+    uses: $/.github/workflows/publish-component.yaml
     permissions:
-      contents: read
-      id-token: write
-      packages: write
+      contents: read # checkout
+      id-token: write # keyless signing
+      packages: write # push to GHCR
     with:
       version: ${{ needs.reserve-release.outputs.version }}
       image-repository: ghcr.io/${{ needs.reserve-release.outputs.owner }}/signing-server

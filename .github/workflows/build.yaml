@@ -35,10 +35,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       artifact-metadata: write # storage record for the attestation
-      attestations: write
-      contents: read
+      attestations: write # build provenance
+      contents: read # checkout
       id-token: write # keyless signing and attestation
-      packages: write
+      packages: write # push to GHCR
     outputs:
       image-digest: ${{ steps.push.outputs.digest }}
     steps:
@@ -102,10 +102,10 @@ jobs:
       - oci-image # the chart references the image; never publish it without one
     permissions:
       artifact-metadata: write # storage record for the attestation
-      attestations: write
-      contents: read
+      attestations: write # build provenance
+      contents: read # checkout
       id-token: write # keyless signing and attestation
-      packages: write
+      packages: write # push to GHCR
     outputs:
       chart-digest: ${{ steps.push.outputs.chart-digest }}
     steps:

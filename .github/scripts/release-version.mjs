@@ -7,7 +7,7 @@
 // fetched) and writes version and owner (OWNER, lower-cased) to $GITHUB_OUTPUT
 // when set, else prints them.
 import { execFileSync } from "node:child_process";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const releaseTag = /^(\d+)\.(\d+)\.(\d+)$/;
@@ -37,7 +37,7 @@ export function nextVersion(tags, bump) {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const tags = execFileSync("git", ["tag", "--list"], { encoding: "utf8" }).split("\n");
   const version = nextVersion(tags, process.env.BUMP ?? "");
   const owner = (process.env.OWNER ?? "").toLowerCase();

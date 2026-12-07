@@ -246,7 +246,7 @@ To generate a client certificate perform the following steps. These steps are op
 
 ### Releases
 
-Releases are versioned by git tags and published to GHCR, starting with the next release after 0.3.0 (earlier releases are in `europe-docker.pkg.dev/gardener-project/releases`). Image and chart are signed with cosign (keyless) and carry GitHub build attestations; the OCM component version is signed with Sigstore (keyless):
+Releases are versioned by git tags and published to GHCR, starting with the first release after 0.4.1 (0.4.1 and earlier are in `europe-docker.pkg.dev/gardener-project/releases`). Image and chart are signed with cosign (keyless) and carry GitHub build attestations; the OCM component version is signed with Sigstore (keyless):
 
 - Image: `ghcr.io/open-component-model/signing-server:<version>`
 - Helm chart: `oci://ghcr.io/open-component-model/signing-server/charts/signing-server` (its default `image` points to the image above)

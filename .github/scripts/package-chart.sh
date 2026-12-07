@@ -8,10 +8,11 @@ set -euo pipefail
 version="$1"
 image_repository="$2"
 
-sed -i \
+sed -i.bak \
   -e "s|^  repository: ~$|  repository: ${image_repository}|" \
   -e "s|^  tag: ~$|  tag: \"${version}\"|" \
   chart/values.yaml
+rm chart/values.yaml.bak
 grep -qxF "  repository: ${image_repository}" chart/values.yaml
 grep -qxF "  tag: \"${version}\"" chart/values.yaml
 helm package chart --version "${version}" --app-version "${version}"
