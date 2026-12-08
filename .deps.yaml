@@ -3,7 +3,7 @@
 # `deps config describe <key>` documents a key.
 version: 1
 minimumReleaseAge: 5 days
-schedule: ['* * * * 0'] # new PRs on Sundays; security updates are not held back
+schedule: ['0 0 * * 0'] # new PRs from the Sunday run of deps.yaml (same cron there) or a manual run with ignoreSchedule; security updates are not held back
 labels: [kind/dependency, kind/chore]
 dashboard:
   enabled: true

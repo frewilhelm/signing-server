@@ -5,11 +5,19 @@ name: deps
 
 on:
   schedule:
-    - cron: '0 0 * * *'
+    # .deps.yaml creates new PRs only in the run started by the Sunday cron (the
+    # strings must match exactly) or in a manual run with "ignoreSchedule". The
+    # other days refresh open PRs.
+    - cron: '0 0 * * 0'
+    - cron: '0 0 * * 1-6'
   workflow_dispatch:
     inputs:
       dryRun:
         description: Report what would change without pushing or opening PRs
+        type: boolean
+        default: false
+      ignoreSchedule:
+        description: Open new PRs now instead of waiting for the Sunday run
         type: boolean
         default: false
   push:
@@ -30,6 +38,12 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  # deps opens new PRs for a manual run right away. Unless "ignoreSchedule" is
+  # ticked, a manual run is passed off as the weekday run, which only refreshes
+  # open PRs. Empty for every other trigger.
+  DEPS_TRIGGER_SCHEDULE: ${{ github.event_name == 'workflow_dispatch' && !inputs.ignoreSchedule && '0 0 * * 1-6' || '' }}
 
 jobs:
   deps:
