@@ -13,6 +13,9 @@ sed -i.bak \
   -e "s|^  tag: ~$|  tag: \"${version}\"|" \
   chart/values.yaml
 rm chart/values.yaml.bak
-grep -qxF "  repository: ${image_repository}" chart/values.yaml
-grep -qxF "  tag: \"${version}\"" chart/values.yaml
+if ! grep -qxF "  repository: ${image_repository}" chart/values.yaml ||
+   ! grep -qxF "  tag: \"${version}\"" chart/values.yaml; then
+  echo "chart/values.yaml: could not set image to ${image_repository}:${version} (already packaged with other values?)" >&2
+  exit 1
+fi
 helm package chart --version "${version}" --app-version "${version}"
