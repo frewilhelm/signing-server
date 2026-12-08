@@ -252,7 +252,7 @@ Releases are versioned by git tags and published to GHCR, starting with the firs
 - Helm chart: `oci://ghcr.io/open-component-model/signing-server/charts/signing-server` (its default `image` points to the image above)
 - OCM component: `ocm.software/signing-server` in the OCM repository `ghcr.io/open-component-model`
 
-The release bot tags the version on `main` before anything is published, so a version is handed out only once. A failed release is resumed with "Re-run failed jobs"; a new run takes the next version, so versions can have gaps. The publishing jobs fail if a GitHub release for the version already exists, so released artifacts are not replaced.
+The release bot tags the version on `main` before anything is published, so a version is handed out only once. A failed release is resumed with "Re-run failed jobs"; a new run takes the next version, so versions can have gaps. A release run fails if `main` has moved since it was started; start a new run. The publishing jobs fail if a GitHub release for the version already exists, so released artifacts are not replaced.
 
 Before the first release, the release bot must be installed with **Contents: write**. Environment `release` provides approval; environment `release-branch` provides the secrets `RELEASE_BOT_CLIENT_ID` and `RELEASE_BOT_PRIVATE_KEY` for `main`. The bot creates the version tag and later the GitHub release for it.
 

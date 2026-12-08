@@ -3,6 +3,7 @@ name: Release
 # Releases main without creating commits. The release bot tags the version
 # before anything is built, so a version is handed out only once. "Re-run
 # failed jobs" resumes a failed release; a new run takes the next version.
+# A run tags only the tip of main and fails if main has moved since it started.
 #   1. preprocess         approval (environment "release"), verify main
 #   2. reserve-release    release bot creates the version tag
 #                         (environment "release-branch")
@@ -61,6 +62,18 @@ jobs:
         with:
           fetch-depth: 0 # all tags
           persist-credentials: false
+      # A re-run keeps the commit of the first attempt. Tag only the tip of main,
+      # so older code never gets a newer version.
+      - name: Verify commit is the tip of main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tip="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq .object.sha)"
+          if [[ "${tip}" != "${GITHUB_SHA}" ]]; then
+            echo "::error::${GITHUB_SHA} is not the tip of main (${tip}); start a new release run"
+            exit 1
+          fi
       - name: Generate app token
         id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
